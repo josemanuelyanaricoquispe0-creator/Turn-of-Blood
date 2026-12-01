@@ -1,0 +1,493 @@
+{
+ "fbx": "Mateo_V015.fbx",
+ "fps": 30,
+ "clips": {
+  "Idle": {
+   "frames": 121,
+   "loop": true
+  },
+  "Caminar": {
+   "frames": 37,
+   "loop": true
+  },
+  "Correr": {
+   "frames": 23,
+   "loop": true
+  },
+  "Jump_Start": {
+   "frames": 22,
+   "loop": false
+  },
+  "Jump_Air": {
+   "frames": 25,
+   "loop": true
+  },
+  "Jump_Land": {
+   "frames": 28,
+   "loop": false
+  },
+  "Crouch_Enter": {
+   "frames": 25,
+   "loop": false
+  },
+  "Crouch_Idle": {
+   "frames": 91,
+   "loop": true
+  },
+  "Crouch_Exit": {
+   "frames": 28,
+   "loop": false
+  },
+  "Crouch_Walk": {
+   "frames": 61,
+   "loop": true
+  },
+  "Linterna_Sacar": {
+   "frames": 39,
+   "loop": false
+  },
+  "Linterna_Sostener": {
+   "frames": 91,
+   "loop": true
+  },
+  "Linterna_Guardar": {
+   "frames": 39,
+   "loop": false
+  },
+  "Camara_Sacar": {
+   "frames": 45,
+   "loop": false
+  },
+  "Camara_Sostener": {
+   "frames": 91,
+   "loop": true
+  },
+  "Camara_Guardar": {
+   "frames": 45,
+   "loop": false
+  },
+  "Camara_Subir": {
+   "frames": 36,
+   "loop": false
+  },
+  "Camara_Ojos_Sostener": {
+   "frames": 106,
+   "loop": true
+  },
+  "Camara_Bajar": {
+   "frames": 36,
+   "loop": false
+  },
+  "Cuaderno_Sacar": {
+   "frames": 45,
+   "loop": false
+  },
+  "Cuaderno_Sostener": {
+   "frames": 106,
+   "loop": true
+  },
+  "Cuaderno_Guardar": {
+   "frames": 45,
+   "loop": false
+  }
+ },
+ "props_guardado": {
+  "GEO-Llaves": "SOCKET_GUARDADO_Llaves",
+  "GEO-Radio": "SOCKET_GUARDADO_Radio",
+  "GEO-Credencial": "SOCKET_GUARDADO_Credencial",
+  "GEO-Linterna": "SOCKET_GUARDADO_Linterna",
+  "GEO-Cuaderno": "SOCKET_GUARDADO_Cuaderno",
+  "GEO-Camara_Nocturna": "SOCKET_GUARDADO_Camara_Nocturna"
+ },
+ "sockets_mano": {
+  "SOCKET_MANO_Linterna_L": "LeftHand",
+  "SOCKET_MANO_Camara_Arriba": "RightHand",
+  "SOCKET_MANO_Camara_Lateral": "RightHand",
+  "SOCKET_MANO_Camara_Izq": "LeftHand",
+  "SOCKET_MANO_Cuaderno": "LeftHand"
+ },
+ "eventos": [
+  {
+   "action": "AN_Mateo_Linterna_Sacar",
+   "scene": "11  LINTERNA_SACAR - Mateo V011",
+   "rig": "RIG-Mateo_Humanoid_V011_Linterna_Sacar",
+   "frames": 39,
+   "loop": false,
+   "object": "Linterna",
+   "hand": "Left",
+   "socket_hand": "SOCKET_AGARRE_Linterna_L_V011_Linterna_Sacar",
+   "socket_rest": "SOCKET_GUARDADO_Linterna_V011_Linterna_Sacar",
+   "acc": "ACC-Linterna_V011_Linterna_Sacar",
+   "geo": "GEO-Linterna_V011_Linterna_Sacar",
+   "events": {
+    "ev_agarre": 14,
+    "ev_soltar": 0,
+    "ev_encender": 37,
+    "ev_apagar": 0
+   },
+   "range": [
+    1,
+    39
+   ],
+   "fps": 30,
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "revision": "V013"
+  },
+  {
+   "action": "AN_Mateo_Linterna_Sostener",
+   "scene": "12  LINTERNA_SOSTENER - Mateo V011",
+   "rig": "RIG-Mateo_Humanoid_V011_Linterna_Sostener",
+   "frames": 91,
+   "loop": true,
+   "object": "Linterna",
+   "hand": "Left",
+   "socket_hand": "SOCKET_AGARRE_Linterna_L_V011_Linterna_Sostener",
+   "socket_rest": "SOCKET_GUARDADO_Linterna_V011_Linterna_Sostener",
+   "acc": "ACC-Linterna_V011_Linterna_Sostener",
+   "geo": "GEO-Linterna_V011_Linterna_Sostener",
+   "events": {
+    "ev_agarre": 0,
+    "ev_soltar": 0,
+    "ev_encender": 0,
+    "ev_apagar": 0
+   },
+   "range": [
+    1,
+    91
+   ],
+   "fps": 30,
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "revision": "V013"
+  },
+  {
+   "action": "AN_Mateo_Linterna_Guardar",
+   "scene": "13  LINTERNA_GUARDAR - Mateo V011",
+   "rig": "RIG-Mateo_Humanoid_V011_Linterna_Guardar",
+   "frames": 39,
+   "loop": false,
+   "object": "Linterna",
+   "hand": "Left",
+   "socket_hand": "SOCKET_AGARRE_Linterna_L_V011_Linterna_Guardar",
+   "socket_rest": "SOCKET_GUARDADO_Linterna_V011_Linterna_Guardar",
+   "acc": "ACC-Linterna_V011_Linterna_Guardar",
+   "geo": "GEO-Linterna_V011_Linterna_Guardar",
+   "events": {
+    "ev_agarre": 0,
+    "ev_soltar": 29,
+    "ev_encender": 0,
+    "ev_apagar": 4
+   },
+   "range": [
+    1,
+    39
+   ],
+   "fps": 30,
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "revision": "V013"
+  },
+  {
+   "action": "AN_Mateo_Camara_Sacar",
+   "scene": "14  CAMARA_SACAR - Mateo V011",
+   "rig": "RIG-Mateo_Humanoid_V011_Camara_Sacar",
+   "frames": 45,
+   "loop": false,
+   "object": "Camara_Nocturna",
+   "hand": "Right",
+   "socket_hand": "SOCKET_AGARRE_Camara_Nocturna_V011_Camara_Sacar",
+   "socket_rest": "SOCKET_GUARDADO_Camara_Nocturna_V011_Camara_Sacar",
+   "acc": "ACC-Camara_Nocturna_V011_Camara_Sacar",
+   "geo": "GEO-Camara_Nocturna_V011_Camara_Sacar",
+   "events": {
+    "ev_agarre": 17,
+    "ev_soltar": 0,
+    "ev_encender": 43,
+    "ev_apagar": 0
+   },
+   "range": [
+    1,
+    45
+   ],
+   "fps": 30,
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "support_hand": "Left",
+   "support_method": "IK analitica horneada; palma bajo la camara",
+   "support_full_frame": 43,
+   "support_released_frame": 0,
+   "revision": "V013"
+  },
+  {
+   "action": "AN_Mateo_Camara_Sostener",
+   "scene": "15  CAMARA_SOSTENER - Mateo V011",
+   "rig": "RIG-Mateo_Humanoid_V011_Camara_Sostener",
+   "frames": 91,
+   "loop": true,
+   "object": "Camara_Nocturna",
+   "hand": "Right",
+   "socket_hand": "SOCKET_AGARRE_Camara_Nocturna_V011_Camara_Sostener",
+   "socket_rest": "SOCKET_GUARDADO_Camara_Nocturna_V011_Camara_Sostener",
+   "acc": "ACC-Camara_Nocturna_V011_Camara_Sostener",
+   "geo": "GEO-Camara_Nocturna_V011_Camara_Sostener",
+   "events": {
+    "ev_agarre": 0,
+    "ev_soltar": 0,
+    "ev_encender": 0,
+    "ev_apagar": 0
+   },
+   "range": [
+    1,
+    91
+   ],
+   "fps": 30,
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "support_hand": "Left",
+   "support_method": "IK analitica horneada; palma bajo la camara",
+   "support_full_frame": 1,
+   "support_released_frame": 0,
+   "revision": "V013"
+  },
+  {
+   "action": "AN_Mateo_Camara_Guardar",
+   "scene": "16  CAMARA_GUARDAR - Mateo V011",
+   "rig": "RIG-Mateo_Humanoid_V011_Camara_Guardar",
+   "frames": 45,
+   "loop": false,
+   "object": "Camara_Nocturna",
+   "hand": "Right",
+   "socket_hand": "SOCKET_AGARRE_Camara_Nocturna_V011_Camara_Guardar",
+   "socket_rest": "SOCKET_GUARDADO_Camara_Nocturna_V011_Camara_Guardar",
+   "acc": "ACC-Camara_Nocturna_V011_Camara_Guardar",
+   "geo": "GEO-Camara_Nocturna_V011_Camara_Guardar",
+   "events": {
+    "ev_agarre": 0,
+    "ev_soltar": 34,
+    "ev_encender": 0,
+    "ev_apagar": 4
+   },
+   "range": [
+    1,
+    45
+   ],
+   "fps": 30,
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "support_hand": "Left",
+   "support_method": "IK analitica horneada; palma bajo la camara",
+   "support_full_frame": 1,
+   "support_released_frame": 12,
+   "revision": "V013"
+  },
+  {
+   "action": "AN_Mateo_Cuaderno_Sacar",
+   "scene": "17  CUADERNO_SACAR - Mateo V014",
+   "rig": "RIG-Mateo_Humanoid_V014_Cuaderno_Sacar",
+   "frames": 45,
+   "range": [
+    1,
+    45
+   ],
+   "fps": 30,
+   "loop": false,
+   "object": "Cuaderno",
+   "hand": "Left",
+   "support_hand": "Right",
+   "socket_hand": "SOCKET_AGARRE_Cuaderno_V014_Cuaderno_Sacar",
+   "socket_rest": "SOCKET_GUARDADO_Cuaderno_V014_Cuaderno_Sacar",
+   "acc": "ACC-Cuaderno_V014_Cuaderno_Sacar",
+   "geo": "GEO-Cuaderno_V014_Cuaderno_Sacar",
+   "events": {
+    "ev_agarre": 14,
+    "ev_soltar": 0,
+    "ev_encender": 0,
+    "ev_apagar": 0,
+    "ev_ojos": 0,
+    "ev_ojos_fin": 0
+   },
+   "revision": "V015",
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "cover": "GEO-Tapa_Cuaderno_V014_Sacar",
+   "cover_animation": "EQ_Tapa_Cuaderno_Sacar_V014",
+   "seconds": 1.4666666666666666,
+   "cover_hinge_axis": "local Z; -165 degrees open; closed at stored endpoints"
+  },
+  {
+   "action": "AN_Mateo_Cuaderno_Sostener",
+   "scene": "18  CUADERNO_SOSTENER - Mateo V014",
+   "rig": "RIG-Mateo_Humanoid_V014_Cuaderno_Sostener",
+   "frames": 106,
+   "range": [
+    1,
+    106
+   ],
+   "fps": 30,
+   "loop": true,
+   "object": "Cuaderno",
+   "hand": "Left",
+   "support_hand": "Right",
+   "socket_hand": "SOCKET_AGARRE_Cuaderno_V014_Cuaderno_Sostener",
+   "socket_rest": "SOCKET_GUARDADO_Cuaderno_V014_Cuaderno_Sostener",
+   "acc": "ACC-Cuaderno_V014_Cuaderno_Sostener",
+   "geo": "GEO-Cuaderno_V014_Cuaderno_Sostener",
+   "events": {
+    "ev_agarre": 0,
+    "ev_soltar": 0,
+    "ev_encender": 0,
+    "ev_apagar": 0,
+    "ev_ojos": 0,
+    "ev_ojos_fin": 0
+   },
+   "revision": "V014",
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "cover": "GEO-Tapa_Cuaderno_V014_Sostener",
+   "cover_animation": "EQ_Tapa_Cuaderno_Sostener_V014",
+   "seconds": 3.5,
+   "cover_hinge_axis": "local Z; -165 degrees open; closed at stored endpoints"
+  },
+  {
+   "action": "AN_Mateo_Cuaderno_Guardar",
+   "scene": "19  CUADERNO_GUARDAR - Mateo V014",
+   "rig": "RIG-Mateo_Humanoid_V014_Cuaderno_Guardar",
+   "frames": 45,
+   "range": [
+    1,
+    45
+   ],
+   "fps": 30,
+   "loop": false,
+   "object": "Cuaderno",
+   "hand": "Left",
+   "support_hand": "Right",
+   "socket_hand": "SOCKET_AGARRE_Cuaderno_V014_Cuaderno_Guardar",
+   "socket_rest": "SOCKET_GUARDADO_Cuaderno_V014_Cuaderno_Guardar",
+   "acc": "ACC-Cuaderno_V014_Cuaderno_Guardar",
+   "geo": "GEO-Cuaderno_V014_Cuaderno_Guardar",
+   "events": {
+    "ev_agarre": 0,
+    "ev_soltar": 33,
+    "ev_encender": 0,
+    "ev_apagar": 0,
+    "ev_ojos": 0,
+    "ev_ojos_fin": 0
+   },
+   "revision": "V015",
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "cover": "GEO-Tapa_Cuaderno_V014_Guardar",
+   "cover_animation": "EQ_Tapa_Cuaderno_Guardar_V014",
+   "seconds": 1.4666666666666666,
+   "cover_hinge_axis": "local Z; -165 degrees open; closed at stored endpoints"
+  },
+  {
+   "action": "AN_Mateo_Camara_Subir",
+   "scene": "20  CAMARA_SUBIR - Mateo V014",
+   "rig": "RIG-Mateo_Humanoid_V014_Camara_Subir",
+   "frames": 36,
+   "range": [
+    1,
+    36
+   ],
+   "fps": 30,
+   "loop": false,
+   "object": "Camara_Nocturna",
+   "hand": "Right",
+   "support_hand": "Left",
+   "socket_hand": "SOCKET_AGARRE_Camara_Nocturna_V014_Camara_Subir",
+   "socket_rest": "SOCKET_GUARDADO_Camara_Nocturna_V014_Camara_Subir",
+   "acc": "ACC-Camara_Nocturna_V014_Camara_Subir",
+   "geo": "GEO-Camara_Nocturna_V014_Camara_Subir",
+   "events": {
+    "ev_agarre": 0,
+    "ev_soltar": 0,
+    "ev_encender": 0,
+    "ev_apagar": 0,
+    "ev_ojos": 31,
+    "ev_ojos_fin": 0,
+    "ev_mano_izq": 9,
+    "ev_mano_der": 18
+   },
+   "revision": "V015",
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "socket_animation_required": false,
+   "seconds": 0.8666666666666667,
+   "sockets_fijos": {
+    "agarre_arriba (mano derecha)": "offset de SOCKET_AGARRE_Camara_Nocturna (mismo que Camara_Sostener)",
+    "agarre_lateral (mano derecha)": "SOCKET_AGARRE_Camara_Lateral_V015_* / en Ojos_Sostener el socket_hand",
+    "apoyo_izquierda": "SOCKET_AGARRE_Camara_L_V015_*"
+   },
+   "unity_eventos": "ev_mano_izq: camara pasa al socket de la mano izquierda; ev_mano_der: pasa al socket de la mano derecha (lateral en Subir, arriba en Bajar)"
+  },
+  {
+   "action": "AN_Mateo_Camara_Ojos_Sostener",
+   "scene": "21  CAMARA_OJOS_SOSTENER - Mateo V014",
+   "rig": "RIG-Mateo_Humanoid_V014_Camara_Ojos_Sostener",
+   "frames": 106,
+   "range": [
+    1,
+    106
+   ],
+   "fps": 30,
+   "loop": true,
+   "object": "Camara_Nocturna",
+   "hand": "Right",
+   "support_hand": "Left",
+   "socket_hand": "SOCKET_AGARRE_Camara_Nocturna_V014_Camara_Ojos_Sostener",
+   "socket_rest": "SOCKET_GUARDADO_Camara_Nocturna_V014_Camara_Ojos_Sostener",
+   "acc": "ACC-Camara_Nocturna_V014_Camara_Ojos_Sostener",
+   "geo": "GEO-Camara_Nocturna_V014_Camara_Ojos_Sostener",
+   "events": {
+    "ev_agarre": 0,
+    "ev_soltar": 0,
+    "ev_encender": 0,
+    "ev_apagar": 0,
+    "ev_ojos": 0,
+    "ev_ojos_fin": 0
+   },
+   "revision": "V015",
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "socket_animation_required": false,
+   "seconds": 3.5,
+   "sockets_fijos": {
+    "agarre_arriba (mano derecha)": "offset de SOCKET_AGARRE_Camara_Nocturna (mismo que Camara_Sostener)",
+    "agarre_lateral (mano derecha)": "SOCKET_AGARRE_Camara_Lateral_V015_* / en Ojos_Sostener el socket_hand",
+    "apoyo_izquierda": "SOCKET_AGARRE_Camara_L_V015_*"
+   },
+   "unity_eventos": "ev_mano_izq: camara pasa al socket de la mano izquierda; ev_mano_der: pasa al socket de la mano derecha (lateral en Subir, arriba en Bajar)"
+  },
+  {
+   "action": "AN_Mateo_Camara_Bajar",
+   "scene": "22  CAMARA_BAJAR - Mateo V014",
+   "rig": "RIG-Mateo_Humanoid_V014_Camara_Bajar",
+   "frames": 36,
+   "range": [
+    1,
+    36
+   ],
+   "fps": 30,
+   "loop": false,
+   "object": "Camara_Nocturna",
+   "hand": "Right",
+   "support_hand": "Left",
+   "socket_hand": "SOCKET_AGARRE_Camara_Nocturna_V014_Camara_Bajar",
+   "socket_rest": "SOCKET_GUARDADO_Camara_Nocturna_V014_Camara_Bajar",
+   "acc": "ACC-Camara_Nocturna_V014_Camara_Bajar",
+   "geo": "GEO-Camara_Nocturna_V014_Camara_Bajar",
+   "events": {
+    "ev_agarre": 0,
+    "ev_soltar": 0,
+    "ev_encender": 0,
+    "ev_apagar": 0,
+    "ev_ojos": 0,
+    "ev_ojos_fin": 5,
+    "ev_mano_izq": 18,
+    "ev_mano_der": 27
+   },
+   "revision": "V015",
+   "event_frame_convention": "1-based; time_seconds=(frame-1)/30; 0=absent",
+   "socket_animation_required": false,
+   "seconds": 0.8666666666666667,
+   "sockets_fijos": {
+    "agarre_arriba (mano derecha)": "offset de SOCKET_AGARRE_Camara_Nocturna (mismo que Camara_Sostener)",
+    "agarre_lateral (mano derecha)": "SOCKET_AGARRE_Camara_Lateral_V015_* / en Ojos_Sostener el socket_hand",
+    "apoyo_izquierda": "SOCKET_AGARRE_Camara_L_V015_*"
+   },
+   "unity_eventos": "ev_mano_izq: camara pasa al socket de la mano izquierda; ev_mano_der: pasa al socket de la mano derecha (lateral en Subir, arriba en Bajar)"
+  }
+ ]
+}

@@ -25,3 +25,10 @@
 *.apk
 *.aab
 *.blend1
+
+# Herramientas pesadas y referencias personales (no van al repositorio)
+/Tools/ffmpeg/
+/Tools/ffmpeg-release-essentials.zip
+/Temp_MenuFrames/
+/Temp_MenuFrames*.png
+/Referencias/

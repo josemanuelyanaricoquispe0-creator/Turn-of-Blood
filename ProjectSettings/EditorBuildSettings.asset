@@ -6,6 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/TurnOfBlood/Scenes/TOB_Menu_Principal.unity
+    guid: 47dc8f9fe2427d94caf1dc0668ccb6aa
+  - enabled: 1
+    path: Assets/TurnOfBlood/Scenes/TOB_Hospital_V013_Mateo.unity
+    guid: 12b7ef40fa21a3a4f88d3e5b377d15ba
+  - enabled: 1
+    path: Assets/TurnOfBlood/Scenes/Test_Mateo_Jugador.unity
+    guid: 024a4c472899d6d41909bccaee6b517b
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
