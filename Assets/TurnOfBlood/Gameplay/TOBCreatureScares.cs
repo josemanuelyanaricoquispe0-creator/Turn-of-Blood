@@ -521,6 +521,7 @@ namespace TurnOfBlood
             Darken(false);
             // sigue al fondo, mirándote
             b.Show("Alert", 0.15f, 0.1f); b.Stand(far, player.transform.position); b.LightFrom(Cam.position); b.Lamp.intensity = 1.5f;
+            if (TOBStorm.Instance && TOBStorm.Rain > 0.4f) TOBStorm.Instance.Strike(false);          // un relámpago la muestra más
             yield return new WaitForSeconds(1.1f);
             // segundo apagón: silencio largo
             Darken(true); b.Hide(); Sound("Susto_Metal_Golpe", Cam.position, 0.6f, 0f);

@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -170,7 +171,7 @@ namespace TurnOfBlood
             }
             else if (mode == "nights")
             {
-                int[] rounds = { 5, 6, 7, 8, 9 }, limits = { 3, 3, 2, 2, 1 }, events = { 2, 4, 7, 7, 11 };
+                int[] rounds = { 6, 7, 8, 9, 10 }, limits = { 3, 3, 2, 2, 1 }, events = { 3, 5, 8, 9, 13 };
                 for (int N = 2; N <= 5; N++)
                 {
                     PlayerPrefs.SetInt("TOB.save.night", N);
@@ -200,6 +201,147 @@ namespace TurnOfBlood
                     Check($"noche {N}: el susto pesa {TOBNight.Multiplier}x ({s0:F0} → {TOBSanity.Value:F0})", s0 - TOBSanity.Value >= 8f * TOBNight.Multiplier - 0.5f);
                 }
                 if (TOBNight.Instance) { TOBNight.Instance.DebugSetElapsed(TOBNight.Instance.Rounds[0].closeAt + 0.2f); yield return new WaitForSeconds(1f); Check($"noche 5: con límite 1, una falta despide ({TOBNight.Instance.Ending})", TOBNight.Instance.Ending == "fired"); }
+            }
+            else if (mode == "doors")
+            {
+                night.EventsEnabled = false;
+                if (TOBGuardPost.Active) { yield return Hold(Key.Q, 0.2f); yield return new WaitForSeconds(3f); }
+                var all = TOBDoor.All.Where(d => d && !d.isLocker).ToList();
+                var dbl = all.Where(d => d.name.EndsWith("_0") || d.name.EndsWith("_1")).ToList();
+                W($"puertas: {all.Count}; hojas dobles (_0/_1): {dbl.Count}");
+                foreach (var d in all.Take(400)) W($"  {d.name} pos={d.transform.position:F1} largo={d.LeafLength:F2} abierta={d.IsOpen}");
+                var picks = dbl.Take(3).Concat(all.Where(d => !dbl.Contains(d)).Skip(10).Take(3)).ToList();
+                int n = 0;
+                foreach (var d in picks)
+                {
+                    Vector3 pos = d.transform.position; Vector3 dir = d.LeafDirClosed;
+                    Vector3 fwd = Vector3.Cross(Vector3.up, dir).normalized;
+                    Vector3 from = pos + dir * (d.LeafLength * 0.5f) + fwd * 2.2f;
+                    if (UnityEngine.AI.NavMesh.SamplePosition(from, out var nh, 1.2f, UnityEngine.AI.NavMesh.AllAreas)) from = nh.position;
+                    yield return Face(player, from, pos + dir * (d.LeafLength * 0.5f) + Vector3.up * 1.2f, 8f);
+                    yield return new WaitForSeconds(0.4f);
+                    Snap($"puerta_{n++}_{d.name}");
+                    W($"foto {d.name}");
+                }
+            }
+            else if (mode == "storm")
+            {
+                night.EventsEnabled = false;
+                var st = TOBStorm.Instance; Check("existe el sistema de tormenta", st != null);
+                if (TOBGuardPost.Active) { yield return Hold(Key.Q, 0.2f); yield return new WaitForSeconds(3f); }
+                float[] pts = { 0.10f, 0.45f, 0.75f, 0.97f }; float[] r = new float[4];
+                for (int i = 0; i < 4; i++) { night.DebugSetElapsed(pts[i] * TOBNight.NightSeconds); st.DebugSnap(); yield return new WaitForSeconds(0.4f); r[i] = TOBStorm.Rain; W($"  a las {pts[i] * 100:F0}% de la noche: lluvia {r[i]:F2}, tormenta {TOBStorm.StormLevel:F2}"); }
+                Check("al empezar la noche no llueve", r[0] < 0.02f);
+                Check("a media noche llueve (llovizna)", r[1] > 0.1f && r[1] < 0.8f);
+                Check("al final cae la tormenta", r[3] > 0.8f && r[3] >= r[2]);
+                // lluvia afuera y adentro
+                player.Teleport(new Vector3(-25f, 0.05f, 22f), 180f); yield return new WaitForSeconds(2.5f);
+                var ps = GameObject.Find("TOB_Lluvia").GetComponent<ParticleSystem>();
+                W($"afuera: gotas {ps.particleCount}, sonando={ps.isPlaying}");
+                Check("afuera se ven gotas de lluvia", ps.isPlaying && ps.particleCount > 200);
+                Snap("lluvia_exterior");
+                player.Teleport(new Vector3(-25f, 0.05f, -8f), 180f); yield return new WaitForSeconds(3f);
+                W($"adentro: gotas {ps.particleCount}");
+                Check("adentro no cae lluvia", ps.particleCount < 30);
+                // relámpago con trueno
+                int s0 = TOBStorm.Strikes; float t0t = TOBStorm.LastThunderAt;
+                st.Strike(true); yield return new WaitForSeconds(0.03f);
+                Check("el relámpago ilumina", TOBStorm.Flash > 0.1f);
+                Snap("relampago");
+                yield return new WaitForSeconds(2.5f);
+                Check("suena el trueno", TOBStorm.LastThunderAt > t0t);
+                // colgado que aparece con el relámpago
+                var colg = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(t => t.name == "TOB_Colgado").ToList();
+                Check($"hay cuerpos colgados guardados ({colg.Count}) y ninguno visible", colg.Count >= 4 && colg.All(t => !t.gameObject.activeSelf));
+                var body = colg.Where(t => Mathf.Abs(t.position.y - 0.45f) < 1f).OrderBy(t => t.position.x).First();
+                float cz = Mathf.Abs(body.position.z + 10f) < Mathf.Abs(body.position.z + 26f) ? -10f : -26f;
+                Vector3 from = new Vector3(body.position.x + 7f, 0.05f, cz);
+                yield return Face(player, from, body.position + Vector3.up * 1.2f, 0f);
+                yield return new WaitForSeconds(0.5f);
+                st.Strike(true); yield return new WaitForSeconds(0.2f);
+                bool shown = body.gameObject.activeSelf; Snap("colgado_relampago");
+                W($"colgado visible durante el relámpago: {shown} (apariciones {TOBStorm.Reveals})");
+                Check("con el relámpago aparece un colgado", shown || TOBStorm.Reveals >= 1);
+                yield return new WaitForSeconds(1.5f);
+                Check("después del destello desaparece", colg.All(t => !t.gameObject.activeSelf));
+            }
+            else if (mode == "fachada")
+            {
+                night.EventsEnabled = false;
+                if (TOBGuardPost.Active) { yield return Hold(Key.Q, 0.2f); yield return new WaitForSeconds(3f); }
+                var sun = new GameObject("sol_test").AddComponent<Light>(); sun.type = LightType.Directional; sun.intensity = 1.4f; sun.color = new Color(0.85f, 0.9f, 1f); sun.transform.rotation = Quaternion.Euler(35f, -20f, 0f); sun.shadows = LightShadows.None;
+                (Vector3 from, Vector3 look, string tag)[] views =
+                {
+                    (new Vector3(-25f, 0.05f, 24f), new Vector3(-25f, 6f, 0f), "frente"),
+                    (new Vector3(-8f, 0.05f, 14f), new Vector3(-30f, 5f, 0f), "esquina"),
+                    (new Vector3(-25f, 0.05f, 9f), new Vector3(-40f, 7f, 0f), "cerca"),
+                };
+                foreach (var v in views)
+                {
+                    yield return Face(player, v.from, new Vector3(v.look.x, v.from.y, v.look.z), -12f);
+                    yield return new WaitForSeconds(0.6f);
+                    var cam = player.PlayerCamera;
+                    if (Physics.Raycast(cam.transform.position, cam.transform.forward, out RaycastHit hit, 80f, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        var r = hit.collider.GetComponentInChildren<Renderer>() ?? hit.collider.GetComponentInParent<Renderer>();
+                        string mats = r ? string.Join(", ", r.sharedMaterials.Select(m => m ? $"{m.name}[{m.shader.name}] base={(m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap") ? m.GetTexture("_BaseMap").name : "sin textura")} color={(m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor").ToString() : "-")}" : "null")) : "sin renderer";
+                        W($"{v.tag}: golpea {hit.collider.transform.parent?.name}/{hit.collider.name} a {hit.distance:F1} m -> {mats}");
+                    }
+                    Snap("fachada_" + v.tag);
+                }
+                Destroy(sun.gameObject);
+            }
+            else if (mode == "libreta")
+            {
+                night.EventsEnabled = false;
+                if (TOBGuardPost.Active) { yield return Hold(Key.Q, 0.2f); yield return new WaitForSeconds(3f); }
+                var eq = player.GetComponent<MateoEquipment>();
+                yield return new WaitForSeconds(8f);                                     // pasa el aviso automático del inicio
+                Check("la lista no se queda tapando la pantalla", !night.BookOpen && !night.ShowHud);
+                night.ToggleBook(); yield return new WaitForSeconds(0.4f);                // lo mismo que mantener Tab
+                Check("manteniendo Tab se ve la libreta", night.BookOpen);
+                night.DebugSetElapsed(night.Rounds[0].openAt + 5f); yield return new WaitForSeconds(0.5f);
+                foreach (var q in night.Rounds.Take(3)) W($"  {q.Name}: {night.Where(q)}");
+                Check("cada ronda dice dónde queda y a cuántos metros", night.Where(night.Rounds[0]).Contains(" m"));
+                Snap("libreta_tab");
+                night.ToggleBook(); yield return new WaitForSeconds(0.3f);
+                Check("al soltar Tab la libreta desaparece", !night.BookOpen);
+                Check("la ronda activa tiene baliza", night.Rounds[0].beam != null && night.Rounds[0].beam.activeSelf);
+                var por = night.Rounds.First(r => r.key == "porton");
+                night.DebugSetElapsed(por.openAt + 5f); yield return new WaitForSeconds(0.4f);
+                yield return Face(player, por.post.position + new Vector3(0f, 0.05f, -9f), por.post.position + Vector3.up * 6f, -14f);
+                yield return new WaitForSeconds(0.5f);
+                Snap("baliza_lejos");
+                night.ToggleBook(); yield return new WaitForSeconds(0.4f); Snap("libreta_directiones"); night.ToggleBook();
+            }
+            else if (mode == "mundo")
+            {
+                night.EventsEnabled = false;
+                var lim = GameObject.Find("TOB_Limites"); Check("existen los límites del mapa", lim != null);
+                if (TOBGuardPost.Active) { yield return Hold(Key.Q, 0.2f); yield return new WaitForSeconds(3f); }
+                var cc = player.GetComponent<CharacterController>();
+                var starts = new List<(string tag, Vector3 pos)> { ("el portón", night.Rounds.First(r => r.key == "porton").post.position), ("el bosque", new Vector3(-70f, 0.1f, 14f)), ("detrás del hospital", new Vector3(-25f, 0.1f, -60f)) };
+                foreach (var (tag, sp) in starts)
+                {
+                    int bad = 0; float worst = 99f;
+                    for (int d = 0; d < 12; d++)
+                    {
+                        Vector3 dir = Quaternion.Euler(0f, d * 30f, 0f) * Vector3.forward;
+                        Vector3 start = sp; if (Physics.Raycast(sp + Vector3.up * 30f, Vector3.down, out RaycastHit gh, 80f, ~0, QueryTriggerInteraction.Ignore)) start = gh.point + Vector3.up * 0.1f;
+                        player.Teleport(start, 0f); yield return null; yield return null;
+                        float minY = 99f;
+                        for (int i = 0; i < 450; i++) { cc.Move(dir * 0.8f + Vector3.down * 0.05f); if ((i & 3) == 0) yield return null; minY = Mathf.Min(minY, player.transform.position.y); if (player.transform.position.y < -8f) break; }
+                        worst = Mathf.Min(worst, minY); if (minY < -3f) bad++;
+                    }
+                    W($"desde {tag}: 12 direcciones caminando 360 m: caídas {bad}, altura mínima {worst:F1}");
+                    Check($"desde {tag} no se puede caer al vacío en ninguna dirección", bad == 0);
+                }
+                // y la red de seguridad: si cae, vuelve al último sitio firme
+                var por = night.Rounds.First(r => r.key == "porton");
+                player.Teleport(por.post.position + Vector3.up * 0.1f, 0f); yield return new WaitForSeconds(1.2f);
+                W($"antes de caer: sitio firme guardado {night.HasSafe} en {night.LastSafe:F1}, grounded={cc.isGrounded}"); player.Teleport(player.transform.position + Vector3.down * 40f, 0f); yield return new WaitForSeconds(1.5f);
+                W($"tras caer 40 m: y = {player.transform.position.y:F1}; sitio firme guardado: {night.HasSafe} en {night.LastSafe:F1}");
+                Check("si cae al vacío, la red de seguridad lo devuelve", player.transform.position.y > -4f);
             }
             else if (mode == "power")
             {

@@ -107,7 +107,7 @@ namespace TurnOfBlood
             if (MenuOpen) return;
             if (k.escapeKey.wasPressedThisFrame && !EscHandledByMenu) SetCursor(false);
             if (m.leftButton.wasPressedThisFrame && !cursorLocked) SetCursor(true);
-            if (k.vKey.wasPressedThisFrame) { firstPerson = !firstPerson; ApplyHeadVisibility(); }
+            if (!firstPerson) { firstPerson = true; ApplyHeadVisibility(); }      // el juego es solo en primera persona (se quitó la tecla V)
 
             if (cursorLocked)
             {

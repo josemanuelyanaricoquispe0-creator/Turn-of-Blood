@@ -78,6 +78,16 @@ namespace TurnOfBlood.EditorTools
         {
             var all = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var leaves = all.Where(t => t.name.StartsWith("SM_D_") && t.name.EndsWith("_OpenSlider")).ToList();
+            // las hojas batientes originales (OpenLeaf) venían abiertas de lado en medio del pasillo y parecían paredes; se esconden y sin colisión
+            int hidLeaves = 0;
+            foreach (var t in all.Where(t => t.name.StartsWith("SM_D_") && t.name.Contains("_OpenLeaf")))
+            {
+                var mr = t.GetComponent<MeshRenderer>();
+                if (mr) { mr.enabled = false; if (!t.GetComponent<TOBHidden>()) t.gameObject.AddComponent<TOBHidden>(); }
+                foreach (var c in t.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+                hidLeaves++;
+            }
+            Log.AppendLine($"PUERTAS: hojas batientes originales escondidas {hidLeaves}");
             int ok = 0, skipped = 0, sizeDiff = 0;
             var holder = new GameObject("Puertas").transform; holder.SetParent(parent, false);
             foreach (var leaf in leaves)

@@ -224,6 +224,10 @@ namespace TurnOfBlood
             who.Show(state, speed, startAt); who.Lamp.intensity = who == face ? 1.7f : 0.75f; who.Lamp.range = 2.4f;   // las criaturas nuevas son claras: menos luz
             float side = fromSide ? (Random.value < 0.5f ? -1f : 1f) : 0f;
             Sound(scream ?? "Grito_Cara_" + Random.Range(0, 2), Cam.position, 1f, 0f);
+            // golpe seco de graves justo con el grito, patada de cámara y, si hay tormenta, relámpago y trueno a la vez
+            Sound("Susto_Bajo_" + "ABC"[Random.Range(0, 3)], Cam.position, 0.95f, 0f);
+            player.KickPitch = -9f; player.KickRoll = side == 0f ? Random.Range(-6f, 6f) : side * 6f;
+            if (TOBStorm.Instance && TOBStorm.Rain > 0.45f && Random.value < 0.55f) TOBStorm.Instance.Strike(false);
             white = 0.55f;
             for (float t = 0f; t < 0.12f; t += Time.deltaTime)
             {

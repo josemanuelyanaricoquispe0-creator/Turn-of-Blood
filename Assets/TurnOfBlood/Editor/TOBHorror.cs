@@ -181,6 +181,8 @@ namespace TurnOfBlood.EditorTools
                         var line = GameObject.CreatePrimitive(PrimitiveType.Cylinder); line.name = "Cuerda"; Object.DestroyImmediate(line.GetComponent<Collider>());
                         line.transform.SetParent(root, false); line.transform.position = new Vector3(x, y + 2.55f, hz); line.transform.localScale = new Vector3(0.025f, 0.35f, 0.025f);
                         line.GetComponent<Renderer>().sharedMaterial = rope;
+                        line.transform.SetParent(body, true);
+                        body.gameObject.SetActive(false);          // ya no cuelgan siempre: aparecen con los relámpagos de la tormenta (TOBStorm)
                         break;
                     }
                 }

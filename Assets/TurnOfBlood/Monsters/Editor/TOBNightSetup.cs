@@ -56,6 +56,8 @@ namespace TurnOfBlood.EditorTools
             AssetDatabase.CreateFolder("Assets/TurnOfBlood", "Generated");
             AssetDatabase.CreateAsset(steel, "Assets/TurnOfBlood/Generated/TOB_RondaAcero.mat");
             AssetDatabase.CreateAsset(plate, "Assets/TurnOfBlood/Generated/TOB_RondaPlaca.mat");
+            MakeRainMaterial();
+            MakeBeaconMaterial();
             int placed = 0;
             foreach (var s in Spots())
             {
@@ -79,6 +81,33 @@ namespace TurnOfBlood.EditorTools
             Directory.CreateDirectory("Logs");
             File.WriteAllText("Logs/NightSetup.txt", log.ToString());
             Debug.Log("[TOBNightSetup]\n" + log);
+        }
+
+
+        /// <summary>Material de las gotas de lluvia (translúcido, sin luz): Resources/TOB_Lluvia.mat.</summary>
+        private static void MakeRainMaterial()
+        {
+            const string dir = "Assets/TurnOfBlood/Gameplay/Resources";
+            Directory.CreateDirectory(dir);
+            var m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = 3000;
+            m.SetColor("_BaseColor", new Color(0.8f, 0.88f, 0.98f, 0.55f));
+            AssetDatabase.CreateAsset(m, dir + "/TOB_Lluvia.mat");
+        }
+
+        /// <summary>Material de la baliza roja que marca la ronda activa (aditivo, sin luz): Resources/TOB_Baliza.mat.</summary>
+        private static void MakeBeaconMaterial()
+        {
+            const string dir = "Assets/TurnOfBlood/Gameplay/Resources";
+            Directory.CreateDirectory(dir);
+            var m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 2f); m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_ALPHAMODULATE_ON"); m.renderQueue = 3000;
+            m.SetColor("_BaseColor", new Color(1f, 0.12f, 0.06f, 0.32f));
+            AssetDatabase.CreateAsset(m, dir + "/TOB_Baliza.mat");
         }
 
         private static void Build(Transform root, string key, Vector3 pos, Material steel, Material plate)

@@ -24,25 +24,31 @@ namespace TurnOfBlood
         private static readonly int[] Limit = { 3, 3, 2, 2, 1 };
         private static readonly float[] Weight = { 1f, 1.3f, 1.6f, 2f, 2.5f };
 
-        private struct Def { public string key, es, en; public Def(string k, string e, string n) { key = k; es = e; en = n; } }
+        private struct Def { public string key, es, en, wes, wen; public Def(string k, string e, string n, string we, string wn) { key = k; es = e; en = n; wes = we; wen = wn; } }
 
         private static readonly Def[] Defs =
         {
-            new("porton", "Portón principal", "Main gate"), new("plaza", "Plaza frente al hospital", "Front plaza"),
-            new("ambulancias", "Zona de ambulancias", "Ambulance bay"), new("bosque1", "Sendero del bosque", "Forest trail"),
-            new("bosque2", "Bosque profundo", "Deep forest"), new("recepcion", "Recepción", "Reception"),
-            new("pb_este", "Pasillo este, planta baja", "East hallway, ground floor"), new("p1_descanso", "Sala de descanso, piso 1", "Rest room, floor 1"),
-            new("p1_este", "Pasillo este, piso 1", "East hallway, floor 1"), new("p2_descanso", "Sala de descanso, piso 2", "Rest room, floor 2"),
-            new("p3_descanso", "Último piso", "Top floor"), new("sotano", "Sótano, pasillo", "Basement hallway"),
+            new("porton", "Portón principal", "Main gate", "junto a la garita y la carretera", "next to the booth and the road"),
+            new("plaza", "Plaza frente al hospital", "Front plaza", "frente a la entrada del hospital", "in front of the hospital entrance"),
+            new("ambulancias", "Zona de ambulancias", "Ambulance bay", "al costado, junto a la ambulancia", "at the side, by the ambulance"),
+            new("bosque1", "Sendero del bosque", "Forest trail", "sendero del bosque, al lado del hospital", "forest trail beside the hospital"),
+            new("bosque2", "Bosque profundo", "Deep forest", "bosque adentro, detrás del hospital", "deep forest behind the hospital"),
+            new("recepcion", "Recepción", "Reception", "planta baja, justo al entrar", "ground floor, right inside the entrance"),
+            new("pb_este", "Pasillo este, planta baja", "East hallway, ground floor", "planta baja, pasillo del lado este", "ground floor, east hallway"),
+            new("p1_descanso", "Sala de descanso, piso 1", "Rest room, floor 1", "primer piso, pasillo central", "first floor, central hallway"),
+            new("p1_este", "Pasillo este, piso 1", "East hallway, floor 1", "primer piso, lado este", "first floor, east side"),
+            new("p2_descanso", "Sala de descanso, piso 2", "Rest room, floor 2", "segundo piso, pasillo central", "second floor, central hallway"),
+            new("p3_descanso", "Último piso", "Top floor", "tercer piso, el más alto", "third floor, the top one"),
+            new("sotano", "Sótano, pasillo", "Basement hallway", "sótano, pasillo central", "basement, central hallway"),
         };
 
         private static readonly string[][] Plans =
         {
-            new[] { "porton", "recepcion", "pb_este", "p1_descanso", "p1_este" },
-            new[] { "porton", "plaza", "recepcion", "p1_descanso", "p3_descanso", "bosque1" },
-            new[] { "porton", "recepcion", "p1_descanso", "p2_descanso", "p3_descanso", "sotano", "bosque1" },
-            new[] { "porton", "ambulancias", "recepcion", "pb_este", "p1_descanso", "p3_descanso", "sotano", "bosque2" },
-            new[] { "porton", "plaza", "ambulancias", "recepcion", "p1_este", "p2_descanso", "p3_descanso", "sotano", "bosque2" },
+            new[] { "porton", "plaza", "recepcion", "p1_descanso", "p3_descanso", "sotano" },
+            new[] { "porton", "bosque1", "plaza", "recepcion", "p1_descanso", "p3_descanso", "sotano" },
+            new[] { "porton", "ambulancias", "bosque1", "recepcion", "p1_este", "p2_descanso", "p3_descanso", "sotano" },
+            new[] { "porton", "plaza", "ambulancias", "bosque1", "recepcion", "pb_este", "p2_descanso", "p3_descanso", "sotano" },
+            new[] { "porton", "plaza", "ambulancias", "bosque1", "bosque2", "recepcion", "pb_este", "p1_este", "p3_descanso", "sotano" },
         };
 
         private static readonly string[][] Clinic =
@@ -56,8 +62,8 @@ namespace TurnOfBlood
 
         public sealed class Round
         {
-            public string key, es, en; public float openAt, closeAt; public bool done, failed, opened, warned;
-            public Transform post; public Renderer led; public TOBInteractable it;
+            public string key, es, en, wes, wen; public float openAt, closeAt; public bool done, failed, opened, warned;
+            public Transform post; public Renderer led; public TOBInteractable it; public GameObject beam;
             public string Name => TOBLoc.Language == 0 ? es : en;
             public bool IsOpen(float t) => t >= openAt && !done && !failed;
         }
@@ -88,7 +94,13 @@ namespace TurnOfBlood
         private MateoPlayerController player;
         private AudioSource sfx, heart, ring;
         private AudioClip click;
-        private bool book;
+        private bool book, forceBook; private float autoBookUntil;
+        /// <summary>true mientras la libreta con las tareas está abierta (Tab o cuaderno en la mano).</summary>
+        public bool BookOpen => book;
+        /// <summary>Lo que dibuja TOBNightHud: la lista corta y la libreta grande.</summary>
+        public bool ShowHud, ShowBook;
+        public Camera PlayerCam => player ? player.PlayerCamera : null;
+        public void ToggleBook() { forceBook = !forceBook; }
         private string toast = ""; private float toastUntil;
         private float dawnAlpha; private string dawnTitle = "", dawnLine = "";
         private Texture2D vignette;
@@ -114,6 +126,7 @@ namespace TurnOfBlood
             Instance = this;
             player = GetComponent<MateoPlayerController>();
             TOBSanity.Reset();
+            if (!GetComponent<TOBNightHud>()) gameObject.AddComponent<TOBNightHud>();
             click = Resources.Load<AudioClip>("TOBSonidos/Monstruos/CCTV_Click");
             sfx = gameObject.AddComponent<AudioSource>(); sfx.spatialBlend = 0f; sfx.playOnAwake = false;
             heart = gameObject.AddComponent<AudioSource>(); heart.clip = Resources.Load<AudioClip>("TOBSonidos/Monstruos/Jugador_Latido_Loop"); heart.loop = true; heart.volume = 0f; heart.spatialBlend = 0f; heart.playOnAwake = false;
@@ -124,6 +137,8 @@ namespace TurnOfBlood
             DeactivateRoamers();
             BuildRounds();
             WireEvents();
+            Say($"Noche {TOBSave.Night}: {Rounds.Count} rondas de vigilancia. Revisa que no haya nadie. Mantén TAB para ver la lista y dónde queda cada una.", $"Night {TOBSave.Night}: {Rounds.Count} security rounds. Check that nobody is there. Hold TAB to see the list and where each one is.", 10f);
+            autoBookUntil = Time.time + 8f;
         }
 
         private void OnDestroy()
@@ -138,7 +153,7 @@ namespace TurnOfBlood
         public static void Toast(string es, string en) { if (Instance) Instance.Say(es, en, 5.5f); }
 
         // ------------------------------------------------------------------ eventos de la noche
-        private static readonly int[] AlarmsPerNight = { 0, 1, 2, 2, 3 }, BlackoutsPerNight = { 1, 1, 2, 2, 3 }, HuntsPerNight = { 1, 2, 3, 3, 5 };
+        private static readonly int[] AlarmsPerNight = { 0, 1, 2, 2, 3 }, BlackoutsPerNight = { 1, 1, 2, 2, 3 }, HuntsPerNight = { 2, 3, 4, 5, 7 }, MaxHunters = { 1, 1, 2, 2, 3 };
         private struct Ev { public float at; public string kind; }
         private readonly List<Ev> events = new();
         private readonly List<(TOBMonsterAI ai, float until)> hunters = new();
@@ -158,6 +173,7 @@ namespace TurnOfBlood
                 if (t.name == "TOB_Llaves_Auto" && !t.GetComponent<TOBKeyHook>()) t.gameObject.AddComponent<TOBKeyHook>();
             }
             TOBPowerGear.Wire(transform);
+            if (!GetComponent<TOBStorm>()) gameObject.AddComponent<TOBStorm>();
             TOBNoise.Emitted += OnNoise; TOBCarAlarm.Expired += OnAlarmExpired; TOBPower.Changed += OnPowerChanged;
             // línea de tiempo: tipos mezclados, separados al menos 50 s
             var kinds = new List<string>();
@@ -190,7 +206,8 @@ namespace TurnOfBlood
             }
             if (!TOBPower.Online && Index >= 3 && !blackoutHuntDone && blackoutAt > 0f && Time.time - blackoutAt > 25f) { blackoutHuntDone = true; StartHunt(player.transform.position); }
             if (events.Count == 0 || Elapsed < events[0].at || TOBHidingSpot.PlayerHidden || TOBGuardPost.Viewing) return;
-            if (EventBusy) { events[0] = new Ev { at = Elapsed + 12f, kind = events[0].kind }; return; }
+            bool busy = events[0].kind == "caceria" ? hunters.Count >= MaxHunters[Index] : (TOBCarAlarm.Ringing || !TOBPower.Online);
+            if (busy) { events[0] = new Ev { at = Elapsed + 12f, kind = events[0].kind }; return; }
             var e = events[0]; events.RemoveAt(0);
             Fire(e.kind);
         }
@@ -279,9 +296,15 @@ namespace TurnOfBlood
                 var d = Defs.First(x => x.key == plan[i]);
                 var post = root ? root.transform.Find("TOB_Ronda_" + d.key) : null;
                 if (!post) { Debug.LogWarning("[TOBNight] Falta el poste de ronda " + d.key); continue; }
-                var r = new Round { key = d.key, es = d.es, en = d.en, openAt = 25f + i * spacing, post = post };
+                var r = new Round { key = d.key, es = d.es, en = d.en, wes = d.wes, wen = d.wen, openAt = 25f + i * spacing, post = post };
                 r.closeAt = Mathf.Min(NightSeconds - 5f, r.openAt + win);
                 r.led = post.Find("Luz") ? post.Find("Luz").GetComponent<Renderer>() : null;
+                // baliza: una columna de luz roja sobre el poste de la ronda que toca (se ve de lejos de noche)
+                r.beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder); r.beam.name = "Baliza"; Destroy(r.beam.GetComponent<Collider>());
+                r.beam.transform.SetParent(post, false); r.beam.transform.localPosition = new Vector3(0f, 4.2f, 0f); r.beam.transform.localScale = new Vector3(0.26f, 4.2f, 0.26f);
+                var br = r.beam.GetComponent<Renderer>(); br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; br.receiveShadows = false;
+                br.sharedMaterial = Resources.Load<Material>("TOB_Baliza") ?? new Material(Shader.Find("Sprites/Default")) { color = new Color(1f, 0.1f, 0.05f, 0.3f) };
+                r.beam.SetActive(false);
                 r.it = post.GetComponent<TOBInteractable>() ?? post.gameObject.AddComponent<TOBInteractable>();
                 var round = r;
                 r.it.available = () => true;
@@ -293,7 +316,8 @@ namespace TurnOfBlood
                 p.gameObject.SetActive(Rounds.Any(r => r.post == p));
         }
 
-        private float lastTick;
+        public bool HasSafe => hasSafe; public Vector3 LastSafe => lastSafe; public float SafeY => player ? player.transform.position.y : 0f;
+        private float lastTick; private CharacterController cc; private Vector3 lastSafe; private bool hasSafe; private float nextSafe;
         private void Tick()
         {
             if (Time.time < lastTick + 0.35f) return;
@@ -308,7 +332,7 @@ namespace TurnOfBlood
             int n = Rounds.Count(x => x.done);
             TOBSanity.Heal(4f);
             if (click) sfx.PlayOneShot(click, 0.9f);
-            Say($"Ronda {n}/{Rounds.Count}: {r.es} marcada.", $"Round {n}/{Rounds.Count}: {r.en} checked.");
+            Say($"Ronda {n}/{Rounds.Count}: {r.es} revisada. Sin novedad.", $"Round {n}/{Rounds.Count}: {r.en} checked. All clear.");
         }
 
         private void Say(string es, string en, float seconds = 4.5f)
@@ -321,26 +345,35 @@ namespace TurnOfBlood
         private void Update()
         {
             var k = Keyboard.current;
-            if (k != null && k.tabKey.wasPressedThisFrame && !MateoPlayerController.MenuOpen && !TOBPlayerDeath.Active) book = !book;
+            bool allowed = !MateoPlayerController.MenuOpen && !TOBPlayerDeath.Active && !over;
+            // la lista de tareas se ve MANTENIENDO Tab (y unos segundos al empezar la noche); el resto del tiempo no tapa la pantalla
+            book = allowed && ((k != null && k.tabKey.isPressed) || forceBook || Time.time < autoBookUntil);
             if (MateoPlayerController.MenuOpen) book = false;
+            ShowBook = book && !over;
+            ShowHud = false;                       // la lista corta fija se quitó: solo la libreta con Tab
             UpdateRings();
             if (over || MateoPlayerController.MenuOpen || TOBPlayerDeath.Active || !player) { Pulse(false); return; }
+
+            if (!cc) cc = player.GetComponent<CharacterController>();
+            if (cc && Time.time >= nextSafe && cc.isGrounded && player.transform.position.y > -4.3f) { lastSafe = player.transform.position; hasSafe = true; nextSafe = Time.time + 0.5f; }
+            if (hasSafe && player.transform.position.y < -12f) { Debug.LogWarning("[TOBNight] Mateo cayó al vacío: vuelve al último sitio firme " + lastSafe); player.Teleport(lastSafe, player.transform.eulerAngles.y); }
 
             Elapsed += Time.deltaTime;
             if (Elapsed < 4f && toast.Length == 0) { }
             foreach (var r in Rounds)
             {
-                if (!r.opened && Elapsed >= r.openAt) { r.opened = true; Say($"Mateo, ronda nueva: {r.es}.", $"Mateo, new round: {r.en}."); }
+                if (!r.opened && Elapsed >= r.openAt) { r.opened = true; Say($"Mateo, ronda nueva: ve a {r.es} y revisa que no haya nadie. (Mantén TAB: dónde queda)", $"Mateo, new round: go to {r.en} and check that nobody is there. (Hold TAB: where it is)", 6f); }
                 if (r.IsOpen(Elapsed) && !r.warned && Elapsed >= r.closeAt - 25f) { r.warned = true; Say($"{r.es}: te quedan 25 segundos. El jefe está mirando las cámaras.", $"{r.en}: 25 seconds left. The boss is watching the cameras."); }
                 if (!r.done && !r.failed && Elapsed >= r.closeAt) Fail(r);
                 if (r.it)
                 {
                     bool pending = r.IsOpen(Elapsed);
                     r.it.holdSeconds = pending ? 2.2f : 0f;
-                    r.it.prompt = pending ? $"Mantén E — Marcar ronda: {r.Name}" : r.done ? $"Ronda marcada: {r.Name}" : r.failed ? $"Ronda perdida: {r.Name}" : $"Aún no toca: {r.Name}";
-                    if (TOBLoc.Language != 0) r.it.prompt = pending ? $"Hold E — Check round: {r.Name}" : r.done ? $"Checked: {r.Name}" : r.failed ? $"Missed: {r.Name}" : $"Not yet: {r.Name}";
+                    r.it.prompt = pending ? $"Mantén E — Revisar: {r.Name}" : r.done ? $"Revisado: {r.Name}" : r.failed ? $"Ronda perdida: {r.Name}" : $"Aún no toca: {r.Name}";
+                    if (TOBLoc.Language != 0) r.it.prompt = pending ? $"Hold E — Check: {r.Name}" : r.done ? $"Checked: {r.Name}" : r.failed ? $"Missed: {r.Name}" : $"Not yet: {r.Name}";
                 }
                 if (r.led) SetLed(r);
+                if (r.beam) r.beam.SetActive(r.IsOpen(Elapsed));
             }
             if (over) return;
             RunEvents();
@@ -483,7 +516,6 @@ namespace TurnOfBlood
                 Shadowed(new Rect(W - 430, H * 0.03f + 36, 400, 28), (TOBLoc.Language == 0 ? $"NOCHE {TOBSave.Night}   ·   FALTAS {Faults}/{FaultLimit}" : $"NIGHT {TOBSave.Night}   ·   STRIKES {Faults}/{FaultLimit}"), small, new Color(0.75f, 0.72f, 0.68f, 0.65f));
                 small.alignment = TextAnchor.MiddleLeft;
             }
-            if (book && !over) DrawBook(W, H);
             if (Time.time < toastUntil && !over)
             {
                 float a = Mathf.Clamp01((toastUntil - Time.time) * 2f);
@@ -497,6 +529,35 @@ namespace TurnOfBlood
                 Shadowed(new Rect(0, H * 0.36f, W, H * 0.15f), dawnTitle, big, new Color(0.95f, 0.93f, 0.88f, dawnAlpha));
                 Shadowed(new Rect(W * 0.15f, H * 0.52f, W * 0.7f, H * 0.12f), dawnLine, mid, new Color(0.75f, 0.74f, 0.7f, dawnAlpha));
             }
+        }
+
+
+        // lista corta de tareas siempre a la vista (la libreta, con Tab o con el cuaderno en la mano, la muestra en grande)
+        private void DrawHud(float W, float H)
+        {
+            if (Rounds.Count == 0) return;
+            bool es = TOBLoc.Language == 0;
+            float fs = H * 0.021f; float lh = fs * 1.55f;
+            var st = new GUIStyle(small) { fontSize = Mathf.RoundToInt(fs), alignment = TextAnchor.MiddleLeft, wordWrap = false };
+            float w = Mathf.Min(W * 0.34f, 470f), x = W * 0.015f, y = H * 0.035f;
+            float h = lh * (Rounds.Count + 2) + 10f;
+            GUI.color = new Color(0f, 0f, 0f, 0.42f); GUI.DrawTexture(new Rect(x - 8f, y - 6f, w + 16f, h), Texture2D.whiteTexture); GUI.color = Color.white;
+            st.normal.textColor = new Color(0.9f, 0.86f, 0.7f, 0.95f);
+            GUI.Label(new Rect(x, y, w, lh), es ? $"NOCHE {TOBSave.Night} — RONDAS DE VIGILANCIA" : $"NIGHT {TOBSave.Night} — SECURITY ROUNDS", st);
+            y += lh;
+            foreach (var q in Rounds)
+            {
+                bool open = q.IsOpen(Elapsed); float left = q.closeAt - Elapsed;
+                string mark = q.done ? "[X]" : q.failed ? "[!]" : open ? "[>]" : "[ ]";
+                string when = q.done ? "" : q.failed ? (es ? "perdida" : "missed") : open ? $"{Mathf.CeilToInt(left)} s" : $"{OpenClock(q)}";
+                Color c = q.done ? new Color(0.5f, 0.75f, 0.5f, 0.7f) : q.failed ? new Color(0.8f, 0.25f, 0.2f, 0.8f) : open ? (left < 25f ? new Color(1f, 0.35f, 0.3f, 1f) : new Color(1f, 0.9f, 0.45f, 1f)) : new Color(0.75f, 0.75f, 0.72f, 0.6f);
+                st.normal.textColor = c; st.alignment = TextAnchor.MiddleLeft;
+                GUI.Label(new Rect(x, y, w, lh), $"{mark} {q.Name}", st);
+                st.alignment = TextAnchor.MiddleRight; GUI.Label(new Rect(x, y, w, lh), when, st);
+                y += lh;
+            }
+            st.normal.textColor = new Color(0.75f, 0.75f, 0.72f, 0.55f); st.alignment = TextAnchor.MiddleLeft; st.fontSize = Mathf.RoundToInt(fs * 0.85f);
+            GUI.Label(new Rect(x, y, w, lh), es ? "Revisa que no haya nadie  ·  mantén E  ·  Tab o 3: libreta" : "Check nobody is there  ·  hold E  ·  Tab or 3: notebook", st);
         }
 
         private void DrawBook(float W, float H)
@@ -521,7 +582,25 @@ namespace TurnOfBlood
             small.normal.textColor = Color.white;
         }
 
-        private static string OpenClock(Round q)
+        /// <summary>Dónde queda una ronda respecto a Mateo ahora: lugar, distancia, hacia dónde (según hacia dónde mira) y si hay que subir o bajar.</summary>
+        public string Where(Round q)
+        {
+            bool es = TOBLoc.Language == 0;
+            if (!player || !q.post) return "";
+            Vector3 d = q.post.position - player.transform.position; float dy = d.y; d.y = 0f;
+            var cam = player.PlayerCamera; Vector3 f = cam ? cam.transform.forward : player.transform.forward; f.y = 0f;
+            float a = d.sqrMagnitude < 0.01f || f.sqrMagnitude < 0.01f ? 0f : Vector3.SignedAngle(f.normalized, d.normalized, Vector3.up);
+            float m = d.magnitude; float abs = Mathf.Abs(a); bool right = a > 0f;
+            string dir = abs < 25f ? (es ? "al frente" : "straight ahead") : abs < 70f ? (right ? (es ? "al frente, a la derecha" : "ahead, to the right") : (es ? "al frente, a la izquierda" : "ahead, to the left"))
+                       : abs < 110f ? (right ? (es ? "a tu derecha" : "to your right") : (es ? "a tu izquierda" : "to your left"))
+                       : abs < 160f ? (right ? (es ? "atrás, a la derecha" : "behind, to the right") : (es ? "atrás, a la izquierda" : "behind, to the left")) : (es ? "a tu espalda" : "behind you");
+            string lvl = dy > 2.2f ? (es ? $" · SUBE {Mathf.RoundToInt(dy / 3.6f)} piso(s)" : $" · GO UP {Mathf.RoundToInt(dy / 3.6f)} floor(s)") : dy < -2.2f ? (es ? $" · BAJA {Mathf.RoundToInt(-dy / 3.6f)} piso(s)" : $" · GO DOWN {Mathf.RoundToInt(-dy / 3.6f)} floor(s)") : "";
+            return $"{m:F0} m · {dir}{lvl}";
+        }
+
+        public string Place(Round q) => TOBLoc.Language == 0 ? q.wes : q.wen;
+
+        public static string OpenClock(Round q)
         {
             float h = (22f + q.openAt / NightSeconds * 8f) % 24f;
             return $"{(int)h:00}:{(int)((h - (int)h) * 60f):00}";

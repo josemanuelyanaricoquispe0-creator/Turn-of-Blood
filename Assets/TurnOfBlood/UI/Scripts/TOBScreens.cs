@@ -159,8 +159,8 @@ namespace TurnOfBlood.UI
                 ("ctl.forward", "W"), ("ctl.back", "S"), ("ctl.left", "A"), ("ctl.right", "D"),
                 ("ctl.run", "#key.shift"), ("ctl.crouch", "#key.ctrl"), ("ctl.jump", "#key.space"),
                 ("ctl.flashlight", "1"), ("ctl.light", "F"), ("ctl.camera", "#key.rmb"), ("ctl.lower", "#key.lmb"),
-                ("ctl.camera2", "2"), ("ctl.zoom", "#key.wheel"), ("ctl.battery", "R"), ("ctl.notebook", "3"),
-                ("ctl.view", "V"), ("ctl.pause", "#key.esc"),
+                ("ctl.camera2", "2"), ("ctl.zoom", "#key.wheel"), ("ctl.battery", "R"), ("ctl.notebook", "Tab"),
+                ("ctl.pause", "#key.esc"),
             };
             for (int i = 0; i < binds.Length; i++)
             {

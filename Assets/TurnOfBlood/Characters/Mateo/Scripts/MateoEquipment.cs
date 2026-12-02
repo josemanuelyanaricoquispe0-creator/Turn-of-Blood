@@ -122,7 +122,7 @@ namespace TurnOfBlood
             {
                 if (k.digit1Key.wasPressedThisFrame) Request(Item.Linterna);
                 if (k.digit2Key.wasPressedThisFrame) Request(Item.Camara);
-                if (k.digit3Key.wasPressedThisFrame) Request(Item.Cuaderno);
+                // (la tecla 3 y su cuaderno se quitaron: la lista de tareas se ve manteniendo Tab)
                 if (k.fKey.wasPressedThisFrame && current == Item.Linterna && !busy) SetLight(!lightOn);
                 // clic derecho: sacar la camara (si hace falta) y subirla a los ojos; clic izquierdo: bajarla
                 if (m.rightButton.wasPressedThisFrame) RequestEyes();

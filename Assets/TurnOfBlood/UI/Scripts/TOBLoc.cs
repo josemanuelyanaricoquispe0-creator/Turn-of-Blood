@@ -102,7 +102,7 @@ namespace TurnOfBlood.UI
             ["ctl.camera2"] = ("Sacar / guardar cámara", "Draw / holster camera"),
             ["ctl.zoom"] = ("Acercar / alejar cámara", "Camera zoom"),
             ["ctl.battery"] = ("Cambiar pila", "Replace battery"),
-            ["ctl.notebook"] = ("Cuaderno", "Notebook"),
+            ["ctl.notebook"] = ("Ver la lista de tareas (mantener)", "Show task list (hold)"),
             ["ctl.view"] = ("Vista 1.ª / 3.ª persona", "1st / 3rd person view"),
             ["ctl.pause"] = ("Pausa", "Pause"),
             ["key.lmb"] = ("BOTÓN IZQUIERDO DEL RATÓN", "LEFT MOUSE BUTTON"),

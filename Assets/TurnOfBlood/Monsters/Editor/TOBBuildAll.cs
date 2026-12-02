@@ -19,6 +19,7 @@ namespace TurnOfBlood.EditorTools
             TOBAmbientSetup.EnsureRuntimeBloodAssets();
             MateoHospital.PlaceInHospital();
             TOBWallSkin.Run();   // paredes, piso y techo abandonados
+            TOBFacadeSkin.Run();   // fachada de concreto envejecido
             TOBReplaceBlocks.Run();   // muebles de bloques originales -> modelos reales
             TOBAmbientSetup.Run();
             TOBDecor.Run();   // carteles, cuadros, pintadas, escombros y escenas
@@ -28,6 +29,7 @@ namespace TurnOfBlood.EditorTools
             TOBGarita.Run();   // silla, monitores, teclado y objetos de la garita
             TOBNightSetup.Run();   // postes de ronda de las noches
             TOBPowerSetup.Run();   // generador, palanca, llaves y autos
+            TOBSafetySetup.Run();   // paredes invisibles en el borde del mapa
             TOBAutoRebuildPrompt.MarkDone();
             Debug.Log("[TOBBuildAll] terminado");
         }

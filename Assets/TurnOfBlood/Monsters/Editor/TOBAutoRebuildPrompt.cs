@@ -11,7 +11,7 @@ namespace TurnOfBlood.EditorTools
     [InitializeOnLoad]
     public static class TOBAutoRebuildPrompt
     {
-        public const int Version = 18;   // sube este número cuando cambie algo que exige reconstruir la escena
+        public const int Version = 19;   // sube este número cuando cambie algo que exige reconstruir la escena
         private const string Stamp = "ProjectSettings/TOB_EscenaVersion.txt";
 
         private static double t0; private static bool done;
